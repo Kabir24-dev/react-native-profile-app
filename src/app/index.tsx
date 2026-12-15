@@ -1,98 +1,192 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from "react";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import InfoRow from "../components/InfoRow";
+import SkillChip from "../components/SkillChip";
+import StatItem from "../components/StatItem";
+import { useTheme } from "../theme/ThemeContext";
+import ThemeSelector from "../components/ThemeSelector";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const skills: string[] = [
+  "React Native",
+  "TypeScript",
+  "Laravel",
+  "PHP",
+  "MySQL",
+  "JavaScript",
+];
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+export default function ProfileScreen() {
+  const { theme } = useTheme();
+
+  const [name, setName] = useState<string>("Kabir Alam");
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [isFollowing, setIsFollowing] = useState<boolean>(false);
+  const [followers, setFollowers] = useState<number>(120);
+
+  function handleFollow() {
+    if (isFollowing) {
+      setIsFollowing(false);
+      setFollowers(followers - 1);
+    } else {
+      setIsFollowing(true);
+      setFollowers(followers + 1);
+    }
   }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <ScrollView
+      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={styles.content}
+    >
+      <ThemeSelector />
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <Image
+        source={{ uri: "https://picsum.photos/300" }}
+        style={[styles.avatar, { borderColor: theme.primary }]}
+      />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      {isEditing ? (
+        <TextInput
+          style={[
+            styles.nameInput,
+            {
+              color: theme.text,
+              backgroundColor: theme.card,
+              borderColor: theme.border,
+            },
+          ]}
+          value={name}
+          onChangeText={setName}
+          placeholder="Your name"
+          placeholderTextColor={theme.subtext}
+          autoFocus
+        />
+      ) : (
+        <Text style={[styles.name, { color: theme.text }]}>{name}</Text>
+      )}
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <Text style={[styles.role, { color: theme.subtext }]}>
+        BCA Student, Full-stack Web Developer
+      </Text>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <View style={[styles.statsRow, { backgroundColor: theme.card }]}>
+        <StatItem label="Posts" value={24} />
+        <StatItem label="Followers" value={followers} />
+        <StatItem label="Following" value={180} />
+      </View>
+
+      <View style={styles.buttonsRow}>
+        <Pressable
+          style={[
+            styles.button,
+            { borderColor: theme.primary, backgroundColor: theme.primary },
+            isFollowing && { backgroundColor: "transparent" },
+          ]}
+          onPress={handleFollow}
+        >
+          <Text
+            style={[
+              styles.buttonText,
+              { color: isFollowing ? theme.primary : theme.primaryText },
+            ]}
+          >
+            {isFollowing ? "Following" : "Follow"}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={[
+            styles.button,
+            { borderColor: theme.primary, backgroundColor: "transparent" },
+          ]}
+          onPress={() => setIsEditing(!isEditing)}
+        >
+          <Text style={[styles.buttonText, { color: theme.primary }]}>
+            {isEditing ? "Save Name" : "Edit Name"}
+          </Text>
+        </Pressable>
+      </View>
+
+      <View style={[styles.section, { backgroundColor: theme.card }]}>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>About</Text>
+        <InfoRow label="Email" value="kabir@example.com" />
+        <InfoRow label="College" value="SVIET" />
+        <InfoRow label="Course" value="BCA" />
+      </View>
+
+      <View style={[styles.section, { backgroundColor: theme.card }]}>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>Skills</Text>
+        <View style={styles.chips}>
+          {skills.map((skill) => (
+            <SkillChip key={skill} label={skill} />
+          ))}
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+  content: { alignItems: "center", padding: 20, paddingBottom: 40 },
+  themeRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    alignSelf: "stretch",
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    marginBottom: 24,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  avatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 3,
+    marginBottom: 12,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  name: { fontSize: 24, fontWeight: "bold" },
+  nameInput: {
+    fontSize: 24,
+    fontWeight: "bold",
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    minWidth: 200,
+    textAlign: "center",
   },
-  title: {
-    textAlign: 'center',
+  role: { marginTop: 4, marginBottom: 20 },
+  statsRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignSelf: "stretch",
+    paddingVertical: 16,
+    borderRadius: 12,
+    marginBottom: 16,
   },
-  code: {
-    textTransform: 'uppercase',
+  buttonsRow: { flexDirection: "row", gap: 12, marginBottom: 20 },
+  button: {
+    borderWidth: 2,
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 20,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  buttonText: { fontWeight: "bold" },
+  section: {
+    alignSelf: "stretch",
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 16,
   },
+  sectionTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
 });
